@@ -64,7 +64,7 @@ class TwitchViewerMetrics {
 
     try {
       // Check if extension context is still valid
-      if (!chrome.runtime?.id) {
+      if (!browser.runtime?.id) {
         console.log('Extension context invalidated, skipping UI injection');
         return;
       }
@@ -111,7 +111,7 @@ class TwitchViewerMetrics {
   async handleStartTracking() {
     try {
       // Send message to background script to handle tab operations
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         type: 'OPEN_TRACKING_PAGE',
         channelName: this.channelName
       });
@@ -174,7 +174,7 @@ class TwitchViewerMetrics {
   }
 
   setupMessageListeners() {
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       // Handle any messages if needed
     });
   }

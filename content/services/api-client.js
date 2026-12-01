@@ -26,16 +26,16 @@ window.BackgroundApiClient = class BackgroundTrackingClient {
 
   setupBackgroundMessageHandling() {
     // Listen for messages from background script
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       if (message.type === 'BACKGROUND_TRACKING_UPDATE') {
         // Check if this message is intended for this tab (if targetTabId is specified)
         if (message.targetTabId) {
           // Get current tab ID to check if message is for us
-          chrome.tabs.getCurrent((tab) => {
+          browser.tabs.getCurrent().then((tab) => {
             if (tab && tab.id === message.targetTabId) {
               this.handleBackgroundUpdate(message);
             }
-          });
+          }).catch(error => console.warn('Unable to identify tracking tab:', error));
         } else {
           // No specific target, process the message
           this.handleBackgroundUpdate(message);
@@ -64,7 +64,7 @@ window.BackgroundApiClient = class BackgroundTrackingClient {
     try {
       this.channelName = channelName;
 
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         type: 'START_BACKGROUND_TRACKING',
         channelName,
         config
@@ -88,7 +88,7 @@ window.BackgroundApiClient = class BackgroundTrackingClient {
         return { success: true };
       }
 
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         type: 'STOP_BACKGROUND_TRACKING',
         channelName: this.channelName
       });
@@ -110,7 +110,7 @@ window.BackgroundApiClient = class BackgroundTrackingClient {
         return { success: false, error: 'No active tracking session' };
       }
 
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         type: 'PAUSE_BACKGROUND_TRACKING',
         channelName: this.channelName
       });
@@ -128,7 +128,7 @@ window.BackgroundApiClient = class BackgroundTrackingClient {
         return { success: false, error: 'No active tracking session' };
       }
 
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         type: 'RESUME_BACKGROUND_TRACKING',
         channelName: this.channelName
       });
@@ -146,7 +146,7 @@ window.BackgroundApiClient = class BackgroundTrackingClient {
         return { success: false, error: 'No active tracking session' };
       }
 
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         type: 'UPDATE_TRACKING_CONFIG',
         channelName: this.channelName,
         config
@@ -165,7 +165,7 @@ window.BackgroundApiClient = class BackgroundTrackingClient {
         return { success: false, error: 'No active tracking session' };
       }
 
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         type: 'GET_TRACKING_DATA',
         channelName: this.channelName
       });
@@ -303,7 +303,7 @@ window.BackgroundApiClient = class BackgroundTrackingClient {
   }
 
   async getUserInfo(channelName, usernames, priority = 3) {
-    return chrome.runtime.sendMessage({
+    return browser.runtime.sendMessage({
       type: 'GET_USER_INFO',
       channelName,
       usernames,
@@ -312,7 +312,7 @@ window.BackgroundApiClient = class BackgroundTrackingClient {
   }
 
   async getUserFollowing(usernames, options = {}, priority = 3) {
-    return chrome.runtime.sendMessage({
+    return browser.runtime.sendMessage({
       type: 'GET_USER_FOLLOWING',
       usernames,
       options,
@@ -330,20 +330,20 @@ window.BackgroundApiClient = class BackgroundTrackingClient {
   }
 
   async getAuthStatus() {
-    return chrome.runtime.sendMessage({
+    return browser.runtime.sendMessage({
       type: 'GET_AUTH_STATUS'
     });
   }
 
   async updateApiConfig(config) {
-    return chrome.runtime.sendMessage({
+    return browser.runtime.sendMessage({
       type: 'UPDATE_API_CONFIG',
       config
     });
   }
 
   async forceStartTracking(channelName) {
-    return chrome.runtime.sendMessage({
+    return browser.runtime.sendMessage({
       type: 'FORCE_START_TRACKING',
       channelName
     });

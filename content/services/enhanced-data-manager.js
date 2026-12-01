@@ -1706,7 +1706,7 @@ window.EnhancedDataManager = class DataManager {
 
     try {
       // Get data usage stats from background service
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         type: 'getDataUsageStats'
       });
       if (response) {

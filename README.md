@@ -1,16 +1,17 @@
-# Viewer Metrics Chrome Extension
+# Viewer Metrics Firefox / Zen Browser Extension
 
 A Chrome extension that tracks and analyzes stream viewers with bot detection capabilities.
 
 ![Viewer Metrics Screenshot](assets/screenshot1.png)
 
-## 🚀 Installation
+## Installation (development build)
 
-1. Download the [latest release](https://github.com/viewermetrics/viewermetrics/releases/tag/v0.9.951) or clone this repository
-2. Open Chrome and navigate to `chrome://extensions/`
-3. Enable "Developer mode" (toggle in top right)
-4. Click "Load unpacked" and select the project folder
-5. The extension will appear in your toolbar
+1. Download the ZIP of the `firefox-port` branch and extract it.
+2. In Firefox or Zen Browser open `about:debugging#/runtime/this-firefox`.
+3. Select **Load Temporary Add-on** and choose the extracted `manifest.json`.
+4. Visit a Twitch channel and start tracking.
+
+Temporary installations are removed on browser restart. Permanent installation requires a Mozilla-signed build. The original Chrome version remains on `main`.
 
 ## ✨ Features
 
@@ -61,7 +62,7 @@ A Chrome extension that tracks and analyzes stream viewers with bot detection ca
 
 - All data is stored locally in your browser
 - No data is sent to external servers
-- Authentication headers are captured from sites own requests
+- The extension does not intercept authentication headers or collect login credentials.
 - The only outgoing requests are to the site itself
 - Viewer data is cleared when tracking stops or browser closes
 

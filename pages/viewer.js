@@ -19,7 +19,7 @@ class ViewerPageManager {
       // Load user data first to get username for lock
       await this.loadUserDataForLock();
 
-      const result = await chrome.storage.local.get(['viewerPageLoadingLock']);
+      const result = await browser.storage.local.get(['viewerPageLoadingLock']);
       const existingLock = result.viewerPageLoadingLock;
 
       if (existingLock) {
@@ -54,8 +54,8 @@ class ViewerPageManager {
 
   async loadUserDataForLock() {
     try {
-      // Get user data from chrome storage for lock purposes
-      const result = await chrome.storage.local.get(['viewerPageData']);
+      // Get user data from browser storage for lock purposes
+      const result = await browser.storage.local.get(['viewerPageData']);
 
       if (result.viewerPageData) {
         this.userData = result.viewerPageData;
@@ -72,7 +72,7 @@ class ViewerPageManager {
       username: this.userData?.username || 'unknown'
     };
 
-    await chrome.storage.local.set({ viewerPageLoadingLock: lock });
+    await browser.storage.local.set({ viewerPageLoadingLock: lock });
     console.log('Acquired loading lock for page:', this.pageId);
 
     // Start periodic lock updates
@@ -81,7 +81,7 @@ class ViewerPageManager {
 
   async releaseLoadingLock() {
     try {
-      await chrome.storage.local.remove(['viewerPageLoadingLock']);
+      await browser.storage.local.remove(['viewerPageLoadingLock']);
       console.log('Released loading lock for page:', this.pageId);
 
       // Stop lock updates
@@ -98,13 +98,13 @@ class ViewerPageManager {
     // Update the lock timestamp every 2 seconds during loading
     this.lockUpdateInterval = setInterval(async () => {
       try {
-        const result = await chrome.storage.local.get(['viewerPageLoadingLock']);
+        const result = await browser.storage.local.get(['viewerPageLoadingLock']);
         const currentLock = result.viewerPageLoadingLock;
 
         // Only update if we still own the lock
         if (currentLock && currentLock.pageId === this.pageId) {
           currentLock.timestamp = Date.now();
-          await chrome.storage.local.set({ viewerPageLoadingLock: currentLock });
+          await browser.storage.local.set({ viewerPageLoadingLock: currentLock });
         } else {
           // We no longer own the lock, stop updates
           clearInterval(this.lockUpdateInterval);
@@ -120,7 +120,7 @@ class ViewerPageManager {
     return new Promise((resolve) => {
       const checkInterval = setInterval(async () => {
         try {
-          const result = await chrome.storage.local.get(['viewerPageLoadingLock']);
+          const result = await browser.storage.local.get(['viewerPageLoadingLock']);
           const existingLock = result.viewerPageLoadingLock;
 
           if (!existingLock || (Date.now() - existingLock.timestamp) > this.lockTimeout) {
@@ -284,7 +284,7 @@ class ViewerPageManager {
       console.log('Loading full following data for:', this.userData.username);
 
       // Send message to background script to get full following data
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         type: 'GET_USER_FOLLOWING',
         usernames: [this.userData.username],
         options: {

@@ -15,7 +15,7 @@ class BackgroundService {
 
   init() {
     // Listen for messages from content scripts
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       this.handleMessage(message, sender, sendResponse);
       return true; // Keep channel open for async response
     });
@@ -77,8 +77,8 @@ class BackgroundService {
 
         case 'openViewerPage':
           try {
-            const viewerPageURL = chrome.runtime.getURL('pages/viewer.html');
-            const tab = await chrome.tabs.create({ url: viewerPageURL });
+            const viewerPageURL = browser.runtime.getURL('pages/viewer.html');
+            const tab = await browser.tabs.create({ url: viewerPageURL });
             sendResponse({ success: true, tabId: tab.id });
           } catch (error) {
             console.error('Error opening viewer page:', error);
@@ -175,7 +175,7 @@ class BackgroundService {
         // Notify the other tab that tracking was stopped
         if (trackedChannel && trackedChannel.tabId) {
           try {
-            await chrome.tabs.sendMessage(trackedChannel.tabId, {
+            await browser.tabs.sendMessage(trackedChannel.tabId, {
               type: 'TRACKING_STOPPED_BY_OTHER_TAB',
               stoppedChannel: tracked,
               newChannel: channelName
@@ -206,7 +206,7 @@ class BackgroundService {
         const existingSession = this.trackingSessions.get(existingChannel);
         if (existingSession && existingSession.tabId !== tabId) {
           try {
-            await chrome.tabs.sendMessage(existingSession.tabId, {
+            await browser.tabs.sendMessage(existingSession.tabId, {
               type: 'TRACKING_STOPPED_BY_OTHER_TAB',
               stoppedChannel: existingChannel,
               newChannel: channelName,
@@ -890,7 +890,7 @@ class BackgroundService {
   async sendTrackingUpdate(session, data) {
     try {
       // Try to send message to the tab (works for content scripts and extension pages)
-      await chrome.tabs.sendMessage(session.tabId, {
+      await browser.tabs.sendMessage(session.tabId, {
         type: 'BACKGROUND_TRACKING_UPDATE',
         channelName: session.channelName,
         data
@@ -904,7 +904,7 @@ class BackgroundService {
     } catch (error) {
       // If direct tab messaging fails, try runtime messaging for extension pages
       try {
-        await chrome.runtime.sendMessage({
+        await browser.runtime.sendMessage({
           type: 'BACKGROUND_TRACKING_UPDATE',
           channelName: session.channelName,
           data,
@@ -964,7 +964,7 @@ class BackgroundService {
 
       // Try to verify the tab still exists
       try {
-        const tab = await chrome.tabs.get(session.tabId);
+        const tab = await browser.tabs.get(session.tabId);
         if (!tab) {
           console.log(`Session health check: Tab ${session.tabId} no longer exists, stopping background tracking for ${session.channelName}`);
           await this.stopBackgroundTracking(session.channelName);
@@ -1070,11 +1070,11 @@ class BackgroundService {
 
       if (existingTabId) {
         // Switch to existing tab and send channel name
-        await chrome.tabs.update(existingTabId, { active: true });
+        await browser.tabs.update(existingTabId, { active: true });
 
         // Try to send channel switch message to the tracking page
         try {
-          await chrome.tabs.sendMessage(existingTabId, {
+          await browser.tabs.sendMessage(existingTabId, {
             type: 'TRACKING_PAGE_SWITCH_CHANNEL',
             channelName: channelName
           });
@@ -1085,13 +1085,13 @@ class BackgroundService {
         return { success: true, action: 'switched', tabId: existingTabId };
       } else {
         // Store channel name for the tracking page
-        await chrome.storage.local.set({
+        await browser.storage.local.set({
           trackingPageChannel: channelName
         });
 
         // Open new tracking page
-        const trackingPageURL = chrome.runtime.getURL('pages/tracking.html');
-        const tab = await chrome.tabs.create({
+        const trackingPageURL = browser.runtime.getURL('pages/tracking.html');
+        const tab = await browser.tabs.create({
           url: trackingPageURL,
           active: true
         });
@@ -1106,14 +1106,16 @@ class BackgroundService {
 
   async findExistingTrackingPage() {
     try {
-      const tabs = await chrome.tabs.query({
-        url: chrome.runtime.getURL('pages/tracking.html*')
-      });
+      const trackingPageURL = browser.runtime.getURL('pages/tracking.html');
+      const tabs = (await browser.tabs.query({})).filter(tab =>
+        tab.url === trackingPageURL || tab.url?.startsWith(trackingPageURL + '?') ||
+        tab.url?.startsWith(trackingPageURL + '#')
+      );
 
       if (tabs.length > 0) {
         // Ping the tab to make sure it's responsive
         try {
-          const response = await chrome.tabs.sendMessage(tabs[0].id, {
+          const response = await browser.tabs.sendMessage(tabs[0].id, {
             type: 'TRACKING_PAGE_PING'
           });
 

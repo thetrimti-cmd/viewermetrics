@@ -279,11 +279,11 @@ class ViewerDetailManager {
                 accountsOnSameDay: this.currentViewer.accountsOnSameDay
             };
 
-            // Store data in chrome storage for the new tab to access
-            await chrome.storage.local.set({ viewerPageData: viewerData });
+            // Store data in browser storage for the new tab to access
+            await browser.storage.local.set({ viewerPageData: viewerData });
 
             // Send message to background script to open new tab
-            chrome.runtime.sendMessage({
+            browser.runtime.sendMessage({
                 type: 'openViewerPage'
             });
 

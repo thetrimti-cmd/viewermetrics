@@ -2,8 +2,8 @@
 window.HTMLTemplates = class HTMLTemplates {
   static generateSimpleUI(channelName) {
     // Get icon URL safely
-    const iconUrl = typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL
-      ? chrome.runtime.getURL('icons/icon128.png')
+    const iconUrl = typeof browser !== 'undefined' && browser.runtime && browser.runtime.getURL
+      ? browser.runtime.getURL('icons/icon128.png')
       : '';
 
     return `

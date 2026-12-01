@@ -127,7 +127,7 @@ class TrackingPageManager {
 
   async checkTrackingLock() {
     try {
-      const result = await chrome.storage.local.get(['trackingPageLock']);
+      const result = await browser.storage.local.get(['trackingPageLock']);
 
       if (result.trackingPageLock) {
         const lock = result.trackingPageLock;
@@ -136,15 +136,15 @@ class TrackingPageManager {
         // If lock is older than 2 minutes, consider it stale
         if (timeSince > 2 * 60 * 1000) {
           console.log('Stale tracking lock found, clearing it');
-          await chrome.storage.local.remove(['trackingPageLock']);
+          await browser.storage.local.remove(['trackingPageLock']);
           return true;
         }
 
         // If this is a new page request (has channel info from storage), take over immediately
-        const hasChannelRequest = await chrome.storage.local.get(['trackingPageChannel']);
+        const hasChannelRequest = await browser.storage.local.get(['trackingPageChannel']);
         if (hasChannelRequest.trackingPageChannel) {
           console.log('New tracking request detected, taking over from existing page');
-          await chrome.storage.local.remove(['trackingPageLock']);
+          await browser.storage.local.remove(['trackingPageLock']);
           return true;
         }
 
@@ -168,7 +168,7 @@ class TrackingPageManager {
       channelName: this.channelName || 'unknown'
     };
 
-    await chrome.storage.local.set({ trackingPageLock: lock });
+    await browser.storage.local.set({ trackingPageLock: lock });
     console.log('Acquired tracking lock for page:', this.pageId);
 
     // Start periodic lock updates
@@ -177,9 +177,9 @@ class TrackingPageManager {
 
   async releaseTrackingLock() {
     try {
-      const result = await chrome.storage.local.get(['trackingPageLock']);
+      const result = await browser.storage.local.get(['trackingPageLock']);
       if (result.trackingPageLock?.pageId === this.pageId) {
-        await chrome.storage.local.remove(['trackingPageLock']);
+        await browser.storage.local.remove(['trackingPageLock']);
         console.log('Released tracking lock');
       }
     } catch (error) {
@@ -190,7 +190,7 @@ class TrackingPageManager {
   startLockUpdates() {
     this.lockUpdateInterval = setInterval(async () => {
       try {
-        const result = await chrome.storage.local.get(['trackingPageLock']);
+        const result = await browser.storage.local.get(['trackingPageLock']);
         if (result.trackingPageLock?.pageId === this.pageId) {
           // Update timestamp to keep lock alive
           const updatedLock = {
@@ -198,7 +198,7 @@ class TrackingPageManager {
             timestamp: Date.now(),
             channelName: this.channelName || 'unknown'
           };
-          await chrome.storage.local.set({ trackingPageLock: updatedLock });
+          await browser.storage.local.set({ trackingPageLock: updatedLock });
         }
       } catch (error) {
         console.warn('Error updating tracking lock:', error);
@@ -222,7 +222,7 @@ class TrackingPageManager {
     return new Promise((resolve) => {
       const checkLock = async () => {
         try {
-          const result = await chrome.storage.local.get(['trackingPageLock']);
+          const result = await browser.storage.local.get(['trackingPageLock']);
           if (!result.trackingPageLock) {
             this.hideWaitingMessage();
             resolve();
@@ -270,12 +270,12 @@ class TrackingPageManager {
       }
 
       // Check storage for channel switch request
-      const result = await chrome.storage.local.get(['trackingPageChannel']);
+      const result = await browser.storage.local.get(['trackingPageChannel']);
       if (result.trackingPageChannel) {
         this.channelName = result.trackingPageChannel;
         console.log('Channel from storage:', this.channelName);
         // Clear the storage value
-        await chrome.storage.local.remove(['trackingPageChannel']);
+        await browser.storage.local.remove(['trackingPageChannel']);
         return;
       }
 
@@ -509,7 +509,7 @@ class TrackingPageManager {
 
   setupMessageListeners() {
     // Listen for messages from content scripts
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       this.handleMessage(message, sender, sendResponse);
     });
   }

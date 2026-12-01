@@ -1,25 +1,22 @@
 {
-  "manifest_version": 3,
+  "manifest_version": 2,
   "name": "Viewer Metrics",
-  "version": "0.9.951",
+  "version": "0.9.951.1",
   "description": "Track and analyze stream viewers with bot detection",
   "permissions": [
     "storage",
     "tabs",
-    "scripting"
-  ],
-  "host_permissions": [
-    "*://gql.twitch.tv/*",
-    "*://*.twitch.tv/*"
+    "https://gql.twitch.tv/*",
+    "https://*.twitch.tv/*"
   ],
   "background": {
-    "service_worker": "background/background.js",
-    "type": "module"
+    "page": "background/background.html",
+    "persistent": true
   },
   "content_scripts": [
     {
       "matches": [
-        "*://*.twitch.tv/*"
+        "https://*.twitch.tv/*"
       ],
       "js": [
         "content/core/settings-manager.js",
@@ -34,26 +31,17 @@
     }
   ],
   "web_accessible_resources": [
-    {
-      "resources": [
-        "pages/tracking.html",
-        "pages/tracking.js",
-        "pages/tracking.css",
-        "pages/viewer.html",
-        "pages/viewer.js",
-        "pages/viewer.css",
-        "ui/*.css",
-        "lib/*.js",
-        "icons/*.png"
-      ],
-      "matches": [
-        "*://*.twitch.tv/*"
-      ]
-    }
+    "icons/icon128.png"
   ],
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "viewermetrics-firefox@thetrimti-cmd",
+      "strict_min_version": "115.0"
+    }
   }
 }

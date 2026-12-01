@@ -247,7 +247,7 @@ window.SettingsManager = class SettingsManager {
     // Load settings from storage
     async load() {
         try {
-            const stored = await chrome.storage.local.get('config');
+            const stored = await browser.storage.local.get('config');
             if (stored.config) {
                 // Migrate old keys if needed
                 this.migrateSettings(stored.config);
@@ -266,7 +266,7 @@ window.SettingsManager = class SettingsManager {
     // Save settings to storage
     async save() {
         try {
-            await chrome.storage.local.set({ config: this.settings });
+            await browser.storage.local.set({ config: this.settings });
             this.notifyListeners();
             return true;
         } catch (error) {

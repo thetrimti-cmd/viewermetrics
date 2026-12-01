@@ -45,7 +45,7 @@ window.ErrorHandler = class ErrorHandler {
 
   async reportError(errorInfo) {
     try {
-      const stored = await chrome.storage.local.get('errorLog');
+      const stored = await browser.storage.local.get('errorLog');
       const errorLog = stored.errorLog || [];
       errorLog.push(errorInfo);
 
@@ -54,7 +54,7 @@ window.ErrorHandler = class ErrorHandler {
         errorLog.splice(0, errorLog.length - 50);
       }
 
-      await chrome.storage.local.set({ errorLog });
+      await browser.storage.local.set({ errorLog });
     } catch (e) {
       console.error('Failed to store error log:', e);
     }
@@ -66,7 +66,7 @@ window.ErrorHandler = class ErrorHandler {
 
   async getStoredErrors() {
     try {
-      const stored = await chrome.storage.local.get('errorLog');
+      const stored = await browser.storage.local.get('errorLog');
       return stored.errorLog || [];
     } catch (e) {
       console.error('Failed to get stored errors:', e);
@@ -76,7 +76,7 @@ window.ErrorHandler = class ErrorHandler {
 
   clear() {
     this.errors = [];
-    chrome.storage.local.remove('errorLog');
+    browser.storage.local.remove('errorLog');
   }
 
   // Wrapper for safe async operations

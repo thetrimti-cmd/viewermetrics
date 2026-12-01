@@ -62,7 +62,7 @@ window.DebugManager = class DebugManager {
       if (!confirmed) return;
 
       // Clear all Chrome storage for this extension
-      await chrome.storage.local.clear();
+      await browser.storage.local.clear();
 
       // Show confirmation
       alert('Local storage cleared successfully!\n\nThe page will reload to apply changes.');
@@ -83,7 +83,7 @@ window.DebugManager = class DebugManager {
         userAgent: navigator.userAgent,
         timestamp: new Date().toISOString(),
         url: window.location.href,
-        extensionVersion: chrome.runtime.getManifest?.()?.version || 'unknown'
+        extensionVersion: browser.runtime.getManifest?.()?.version || 'unknown'
       };
     } catch (error) {
       this.errorHandler?.handle(error, 'DebugManager Get System Info');
